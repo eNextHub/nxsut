@@ -28,7 +28,7 @@ Ghezzi et al also introduce a reallocation of blast furnace gases emissions to t
 which makes both electricity and steel carbon footprint more aligned to literature ranges in most regions.  
 
 Raw inputs are progressively governed in [**nxbase**](https://enextgen.it/products/nxbase/), the eNextGen data backbone, and reach
-this pipeline through nxbase's public read-only API (see *Data access* below).
+this pipeline through nxbase's authenticated read-only API (see *Data access* below).
 
 ## Rationale
 
@@ -54,16 +54,31 @@ Other work is ongoing - *see section below* - to make these data easily updatabl
 ## Data access
 
 The pipeline reads its input data — EMBER electricity supply mixes and ENTSO-E
-bilateral trades — from **nxbase's public read-only query API**. You do **not**
-need an nxbase checkout (the nxbase repository is currently private): the API serves the
-open-access sources **anonymously**, with no login or key.
+bilateral trades — from **nxbase's authenticated read-only query API**. You do
+**not** need an nxbase checkout, but you do need an nxbase account and a
+personal token. Sign in at [enextgen.it](https://enextgen.it), request a token
+from the account page, then expose it only through the environment:
+
+```bash
+export NXBASE_API_TOKEN="nxb_..."
+```
 
 - The API base URL is `nxbase_api` in `paths.yml`
   (default `https://enextgen.it/nxbase-api`).
 - `support/nxbase_client.py` wraps the calls (`/data.csv`, `/sets/*`) and
   reshapes the rows into the structures MARIO consumes.
-- Only open-visibility sources are anonymously reachable (EMBER generation,
-  ENTSO-E trades, and the published nxsut releases).
+- `support/nxbase_http.py` refuses every remote call without
+  `NXBASE_API_TOKEN` and sends it as a Bearer header. Loopback development
+  (`http://127.0.0.1:8000`) intentionally remains token-free.
+- In GitHub Actions, store the token as the repository/environment secret
+  `NXBASE_API_TOKEN` and bind it only on the rebuild step:
+
+  ```yaml
+  env:
+    NXBASE_API_TOKEN: ${{ secrets.NXBASE_API_TOKEN }}
+  ```
+
+Never write a token into `paths.yml`, a notebook, an artifact or a log.
 
 ## Versioning
 

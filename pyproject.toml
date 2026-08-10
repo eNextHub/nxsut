@@ -22,5 +22,5 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["support"]
+pythonpath = [".", "support"]
 addopts = "-ra"

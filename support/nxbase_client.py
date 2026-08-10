@@ -7,20 +7,18 @@ consumes. The translation
 logic lives here (the consumer), the base is always the API — see
 nxbase docs/knowledge/nxsut_bridge.md, decision 2026-07-13.
 
-Data access: the hosted nxbase API serves the open sources anonymously (no
-login, no key) — set `api_url` / `paths.yml:nxbase_api` to the public instance
-(`https://enextgen.it/nxbase-api`); the nxbase repository itself is private.
-Run a local nxbase (`uv run nxbase api`, Docker Postgres up) only if you have
-the checkout, then point `api_url` at `http://127.0.0.1:8000`.
+Data access: the hosted API requires a personal token in
+``NXBASE_API_TOKEN``. Set ``api_url`` / ``paths.yml:nxbase_api`` to
+``https://enextgen.it/nxbase-api`` after requesting a token from an nxbase
+account. A loopback nxbase server remains available without a token.
 """
 
 from __future__ import annotations
 
-import json
-from urllib.parse import urlencode
-from urllib.request import urlopen
-
 import pandas as pd
+
+from support.nxbase_http import get_csv as _http_csv
+from support.nxbase_http import get_json as _http_json
 
 DEFAULT_API = "http://127.0.0.1:8000"
 
@@ -31,13 +29,12 @@ _ISO2_TO_ISO3_OVERRIDES = {"XK": "XKX"}  # Kosovo
 
 
 def _get_json(api_url: str, path: str) -> object:
-    with urlopen(f"{api_url.rstrip('/')}{path}") as resp:  # noqa: S310 (trusted host)
-        return json.load(resp)
+    return _http_json(api_url, path)
 
 
 def _get_csv(api_url: str, params: dict[str, object]) -> pd.DataFrame:
-    query = urlencode({k: v for k, v in params.items() if v is not None}, doseq=True)
-    return pd.read_csv(f"{api_url.rstrip('/')}/data.csv?{query}")
+    clean = {k: v for k, v in params.items() if v is not None}
+    return _http_csv(api_url, params=clean)
 
 
 def split_item(item: str) -> list[str]:
@@ -302,4 +299,3 @@ def build_add_sectors_master(
                 ws.cell(row=rr, column=idx["Quantity"] + 1).value = qty[key]
     wb.save(out_path)
     return out_path
-
