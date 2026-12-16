@@ -5,7 +5,7 @@ nxbase exposes its PostgreSQL content through a query API (`/data`,
 notebooks need and reshapes the rows into the exact structures MARIO
 consumes. The translation
 logic lives here (the consumer), the base is always the API — see
-nxbase docs/knowledge/nxsut_bridge.md, decision 2026-07-13.
+nxbase wiki/approfondimenti/nxsut_bridge.md, decision 2026-07-13.
 
 Data access: the hosted API requires a personal token in
 ``NXBASE_API_TOKEN``. Set ``api_url`` / ``paths.yml:nxbase_api`` to

@@ -1,12 +1,14 @@
 # Steel & H2 sector addition
 
+[↑ Wiki](../README.md) | [Workflow](Workflow.md)
+
 Adds **explicit steel and hydrogen production routes** to the nxsut table via
 MARIO's `add_sectors`. The inventory (22 routes from Ghezzi et al. 2026 / IAM
 COMPACT Study 9) is **governed in nxbase** as an add_sectors unit-process
-recipe (source `Ghezzi et al. 2026 - steel & H2 inventory`); this folder keeps
+recipe (source `Ghezzi et al. 2026 - steel & H2 inventory`); `support/add_sectors/` keeps
 only the **base-DB attachment** the pipeline needs on top of that recipe.
 
-## The files here
+## Files in `support/add_sectors/`
 
 | Path | What |
 | --- | --- |
